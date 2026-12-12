@@ -25,6 +25,12 @@ def check_dbc():
     db = cantools.database.load_file(Path(__file__).resolve().parents[1] / "third_party/model3dbc/model3-status.dbc")
     results = []
     vectors = STATUS_FRAMES + [
+        (0x266, "78f8000000000000", {"RearPower266": 60}),
+        (0x266, "88ff000000000000", {"RearPower266": -60}),
+        (0x266, "00f8000000000000", {"RearPower266": 0}),
+        (0x266, "18fc000000000000", {"RearPower266": -500}),
+        (0x2E5, "29f8000000000000", {"FrontPower2E5": 20.5}),
+        (0x2E5, "d7ff000000000000", {"FrontPower2E5": -20.5}),
         (0x273, "000000004b000000", {"UI_displayBrightnessLevel": 37.5}),
         (0x273, "00000000fe000000", {"UI_displayBrightnessLevel": 127}),
         (0x273, "00000000ff000000", {"UI_displayBrightnessLevel": 127.5}),

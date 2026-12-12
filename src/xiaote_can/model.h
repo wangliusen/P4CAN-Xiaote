@@ -10,21 +10,24 @@ enum Source { DriveSpeed, DriveGear, UiSoc, BmsSoc, UiRange, VehicleOdo, Chassis
               LeftFrontLatch, LeftRearLatch, RightFrontLatch, RightRearLatch,
               TurnLeftLamp, TurnRightLamp, HighBeamLamps, LowBeamLamps, SideMarkerLamps,
               UiAutoHighBeam, DiVehicleHold, DasAutopilot, DasHandsOn,
-              DasBlindLeft, DasBlindRight, UiMapLimit, UiDisplayBrightness, SourceCount };
+              DasBlindLeft, DasBlindRight, UiMapLimit, UiDisplayBrightness,
+              RearInverter, FrontInverter, SourceCount };
 enum Field { Speed, Gear, Soc, Temperature, Range, Odometer, Clock,
              DoorLF, DoorLR, DoorRF, DoorRR, TurnLeft, TurnRight, HighBeam, LowBeam,
              SideMarkers, AutoHighBeam, VehicleHold, Autopilot, HandsOn,
-             BlindLeft, BlindRight, SpeedLimit, Brightness, FieldCount };
+             BlindLeft, BlindRight, SpeedLimit, Brightness, RearPower, FrontPower, FieldCount };
 constexpr uint8_t busCount = 3;
 constexpr uint16_t sourceId[] = {0x257, 0x118, 0x33a, 0x292, 0x33a, 0x3b6, 0x3f3,
                                  0x321, 0x20c, 0x528,
                                  0x102, 0x102, 0x103, 0x103,
                                  0x3f5, 0x3f5, 0x3f5, 0x3f5, 0x3f5,
-                                 0x273, 0x2b6, 0x399, 0x399, 0x399, 0x399, 0x3d9, 0x273};
+                                 0x273, 0x2b6, 0x399, 0x399, 0x399, 0x399, 0x3d9, 0x273,
+                                 0x266, 0x2e5};
 constexpr uint32_t maxAgeMs[] = {500, 750, 15000, 15000, 30000, 30000, 30000,
                                 2000, 2000, 2000, 2000,
                                 750, 750, 750, 750, 750,
-                                5000, 750, 750, 750, 750, 750, 3000, 30000};
+                                5000, 750, 750, 750, 750, 750, 3000, 30000,
+                                350, 1200};  // DBC nominal rear 10 ms, front 1000 ms.
 static_assert(sizeof(sourceId) / sizeof(*sourceId) == SourceCount, "source IDs");
 static_assert(sizeof(maxAgeMs) / sizeof(*maxAgeMs) == FieldCount, "freshness limits");
 
@@ -106,6 +109,16 @@ inline bool decode(Store &store, uint8_t bus, uint32_t id, const uint8_t *d,
       put(UiMapLimit, kmh, raw >= 1 && raw <= 30 && !(d[6] & 0x60));
       break;
     }
+    case 0x266:
+    case 0x2e5: {
+      // RearPower266 / FrontPower2E5, Intel signed 11-bit, 0.5 kW/bit.
+      // Retain half-kW precision until both axles have been summed.
+      const int bits = d[0] | ((d[1] & 7) << 8);
+      const int halfKw = bits >= 1024 ? bits - 2048 : bits;
+      put(id == 0x266 ? RearInverter : FrontInverter, halfKw,
+          halfKw >= -1000 && halfKw <= 1000);
+      break;
+    }
     case 0x257: {
       const int raw = (d[1] >> 4) | (d[2] << 4);
       const int hundredths = raw * 8 - 4000;  // Signed kph; the round dial shows magnitude.
@@ -178,7 +191,8 @@ inline View select(const Store &store, uint64_t now, uint8_t onlyBus = 0, uint64
     {DiVehicleHold, DiVehicleHold}, {DasAutopilot, DasAutopilot},
     {DasHandsOn, DasHandsOn}, {DasBlindLeft, DasBlindLeft},
     {DasBlindRight, DasBlindRight}, {UiMapLimit, UiMapLimit},
-    {UiDisplayBrightness, UiDisplayBrightness}
+    {UiDisplayBrightness, UiDisplayBrightness},
+    {RearInverter, RearInverter}, {FrontInverter, FrontInverter}
   };
   for (int field = 0; field < FieldCount; ++field) {
     for (int candidate = 0; candidate < 2; ++candidate) {

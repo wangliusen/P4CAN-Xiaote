@@ -37,6 +37,7 @@ bool sendTick(const View &v, uint64_t now, Scheduler &s, Write write, int8_t clo
   }
   if (s.metricSet && valid(Speed)) {
     storeBE(p.speed + 6, 2, value(Speed));
+    encodePower(p, motorPowerKw(v));
     xiaote_display::seal(p.speed);
     if (!write(SpeedPacket, p.speed, sizeof(p.speed))) return false;
   }

@@ -54,6 +54,7 @@ struct RadioState {
   bool brightnessLoaded = false;
   uint8_t carBrightness = 0, targetBrightness = 100, appliedBrightness = 0;
   uint32_t brightnessError = 0;
+  int16_t powerKw = xiaote_can::noMotorPower, powerBar = 0;
   bool configLoaded = false, manualScan = false, connectSoon = false, vehicleReady = false;
   DisplayCandidate candidates[8];
   uint8_t candidateCount = 0;

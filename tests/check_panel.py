@@ -17,7 +17,8 @@ def check(browser):
     errors = []
     page.on("pageerror", lambda exc: errors.append(str(exc)))
     device = dict(id=0, name="XiaoteScreen_Demo", address="DEMO", rssi=-54)
-    state = dict(ok=True, version=7, token=123, bound=False, bluetooth=True,
+    state = dict(ok=True, version=8, token=123, bound=False, bluetooth=True,
+                 powerKw=None, powerBar=0,
                  generation=0, devices=[], resultsValid=False, selfTestAllowed=False,
                  autoBrightness=1, manualBrightness=75, brightness=75, phase=0,
                  timezone=8, pending=0, commandError=0, scanning=False)
@@ -39,7 +40,7 @@ def check(browser):
             elif command == "bind":
                 state.update(bound=True, phase=6, name=device["name"], address=device["address"])
             elif command == "selftest":
-                state.update(selfTest=True)
+                state.update(selfTest=True, powerBar=120)
             elif command == "brightness":
                 state.update(autoBrightness=int(args["auto"]), manualBrightness=int(args["brightness"]))
             elif command == "timezone":
@@ -84,12 +85,26 @@ def check(browser):
     field("SelfTest").click()
     expect(field("Status")).to_contain_text("自检中")
     expect(field("Unbind")).to_be_disabled()
+    expect(field("Power")).to_have_text("模拟自检 · 白色动力条")
+    poll(powerBar=-80)
+    expect(field("Power")).to_have_text("模拟自检 · 绿色回收条")
+    poll(powerBar=0)
+    expect(field("Power")).to_have_text("模拟自检 · 功率条归零")
     poll(selfTest=False)
     expect(field("Message")).to_contain_text("自检已结束")
+    expect(field("Power")).to_have_text("等待电机功率信号")
     field("AutoBrightness").uncheck()
     field("Brightness").fill("35")
     field("Zone").select_option("-4")
-    poll(vehicle=True)
+    poll(vehicle=True, powerKw=45, powerBar=45)
+    expect(field("Power")).to_have_text("动力输出 · 45 kW")
+    poll(powerKw=-60, powerBar=-60)
+    expect(field("Power")).to_have_text("动能回收 · 60 kW")
+    poll(powerKw=0, powerBar=0)
+    expect(field("Power")).to_have_text("电机功率 · 0 kW")
+    # A previous BLE submission must never replace a missing vehicle reading.
+    poll(powerKw=None, powerBar=-60)
+    expect(field("Power")).to_have_text("等待电机功率信号")
     expect(field("Status")).to_contain_text("同步车辆状态")
     expect(field("Brightness")).to_have_value("35")
     expect(field("Zone")).to_have_value("-4")
@@ -117,4 +132,4 @@ if __name__ == "__main__":
             check(chromium)
         finally:
             chromium.close()
-    print("Mobile settings page passed: scan expiry, binding, test, self-test, edits, unbind")
+    print("Mobile settings page passed: scan expiry, binding, drive/regen, self-test, edits, unbind")

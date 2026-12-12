@@ -70,7 +70,7 @@ bool number(const String &input, uint32_t &result) {
 void status(WebServer &server, State &state) {
   auto &r = state.radio;
   Json j;
-  j.add("{\"ok\":true,\"version\":7,\"token\":"); j.number(r.webToken);
+  j.add("{\"ok\":true,\"version\":8,\"token\":"); j.number(r.webToken);
   j.add(",\"bound\":"); j.add(r.config.bound ? "true" : "false");
   j.add(",\"name\":"); j.string(r.config.name);
   j.add(",\"address\":"); j.address(r.config.peer);
@@ -81,6 +81,9 @@ void status(WebServer &server, State &state) {
   j.add(",\"carBrightness\":"); j.number(r.carBrightness);
   j.add(",\"appliedBrightness\":"); j.number(r.appliedBrightness);
   j.add(",\"brightnessError\":"); j.number(r.brightnessError);
+  j.add(",\"powerKw\":");
+  if (r.powerKw == xiaote_can::noMotorPower) j.add("null"); else j.integer(r.powerKw);
+  j.add(",\"powerBar\":"); j.integer(r.powerBar);
   j.add(",\"phase\":"); j.number(unsigned(r.phase));
   j.add(",\"bluetooth\":");
   j.add(!r.blocked && ble_hs_is_enabled() && ble_hs_synced() ? "true" : "false");

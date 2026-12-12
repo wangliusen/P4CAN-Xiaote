@@ -136,6 +136,19 @@
     }
   }
 
+  function powerLabel(s) {
+    if (s.selfTest) {
+      if (s.powerBar > 0) return '模拟自检 · 白色动力条';
+      if (s.powerBar < 0) return '模拟自检 · 绿色回收条';
+      return '模拟自检 · 功率条归零';
+    }
+    const kw = s.powerKw;
+    if (!Number.isFinite(kw)) return '等待电机功率信号';
+    if (kw < 0) return '动能回收 · ' + Math.abs(kw) + ' kW';
+    if (kw > 0) return '动力输出 · ' + kw + ' kW';
+    return '电机功率 · 0 kW';
+  }
+
   function brightnessLabel() {
     el('BrightnessLabel').textContent = el('AutoBrightness').checked ? '无车机信号时的备用亮度' : '手动亮度';
     el('BrightnessValue').textContent = el('Brightness').value + '%';
@@ -159,6 +172,7 @@
     }
     state = s;
     el('Status').textContent = status(s);
+    el('Power').textContent = powerLabel(s);
     el('Bound').textContent = s.bound ? s.name + ' · ' + s.address : '绑定后会记住表盘，收到车辆数据时自动重连。';
     el('Scan').textContent = s.scanning ? '扫描中…' : '扫描表盘';
     showDevices(s);
@@ -192,6 +206,7 @@
       if (current === revision) {
         state = null;
         el('Status').textContent = '无法读取设备状态，正在重试…';
+        el('Power').textContent = '等待设备连接';
         buttons();
       }
     } finally {

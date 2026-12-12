@@ -23,6 +23,33 @@ inline uint8_t clampBrightness(int64_t value) {
   return value < 5 ? 5 : value > 100 ? 100 : uint8_t(value);
 }
 
+// The drive screen uses a signed power channel. A negative input selects
+// progress_circle_back (green), positive selects progress_circle_power.
+// The dial saturates both arcs at 300. Adopt one input unit per whole kW.
+// Do not infer regeneration from accelerator position, speed delta or lights.
+constexpr int noMotorPower = 32767;
+inline int motorPowerKw(const View &v) {
+  const auto &rear = v.fields[RearPower].sample;
+  const auto &front = v.fields[FrontPower].sample;
+  const auto &gear = v.fields[Gear].sample;
+  const auto &speed = v.fields[Speed].sample;
+  if (!rear.valid || !gear.valid || !speed.valid) return noMotorPower;
+  if (!speed.value || (gear.value != 4 && gear.value != 2)) return 0;
+  int total = int(rear.value);
+  // The optional front sample can arrive less frequently. A delayed front
+  // value must never reverse the direction of a fresh rear reading.
+  if (front.valid && (rear.at <= front.at + 350 ||
+      (total > 0 && front.value > 0) || (total < 0 && front.value < 0)))
+    total += int(front.value);
+  return total / 2;  // Discard sub-kW noise symmetrically around zero.
+}
+
+inline void encodePower(Packets &p, int kw) {
+  if (kw == noMotorPower) kw = 0;
+  const int value = kw < -300 ? -300 : kw > 300 ? 300 : kw;
+  storeBE(p.speed + 8, 2, uint16_t(value));
+}
+
 inline void encodeStatus(const View &v, Packets &p) {
   const auto value = [&](Field f) { return v.fields[f].sample.value; };
   const auto on = [&](Field f) { return v.fields[f].sample.valid && value(f) != 0; };

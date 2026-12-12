@@ -166,6 +166,7 @@ void idle(RadioState &r, uint64_t now) {
   r.manualScan = false;
   r.selfTestStarted = 0;
   r.appliedBrightness = 0;
+  r.powerBar = 0;
 }
 
 void fail(State &state, unsigned error) {
@@ -313,6 +314,9 @@ bool writeDisplay(State &state, const uint8_t *data, size_t length) {
   if (!radioOwnsHandle(r.candidate, handle)) { radioForgetHandle(state, handle); return false; }
   if (ble_gattc_write_no_rsp_flat(handle, r.writeHandle, data, length)) return false;
   if (length == 25 && data[2] == 0xa3) r.appliedBrightness = data[16];
+  // Expose only the last A1 value successfully submitted to BLE.
+  if (length == 21 && data[2] == 0xa1)
+    r.powerBar = int16_t((unsigned(data[8]) << 8) | data[9]);
   ++r.packets;
   return true;
 }
@@ -324,6 +328,8 @@ bool demoFrame(State &state, unsigned elapsed, bool clear) {
   } else {
     const unsigned speed = (elapsed <= 3000 ? elapsed : 6000 - elapsed) * 120 / 3000;
     xiaote_can::storeBE(p.speed + 6, 2, speed);
+    // Synthetic positive drive followed by negative regen, display only.
+    xiaote_can::encodePower(p, elapsed < 3000 ? int(speed) * 2 : -int(speed));
     xiaote_can::storeBE(p.battery + 6, 4, 88888);
     xiaote_can::storeBE(p.battery + 10, 2, 888);
     p.battery[13] = 88;
@@ -353,6 +359,7 @@ void tick(State &state, uint64_t now) {
   auto &r = state.radio;
   const auto currentView = xiaote_can::select(state.samples, now);
   r.vehicleReady = currentView.ready();
+  r.powerKw = xiaote_can::motorPowerKw(currentView);
   const uint32_t epoch = __atomic_load_n(&r.epoch, __ATOMIC_ACQUIRE);
   if (r.workerEpoch != epoch) {
     r.workerEpoch = epoch;

@@ -11,6 +11,7 @@
     <header>
       <h1 id="xtTitle">小特表盘</h1>
       <p id="xtStatus" role="status">正在读取连接状态…</p>
+      <p id="xtPower">等待电机功率信号</p>
       <p id="xtBound"></p>
       <div class="actions">
         <button id="xtTest" disabled>测试连接</button>
@@ -18,7 +19,7 @@
       </div>
       <div id="xtSelfTestBox" hidden>
         <button id="xtSelfTest" disabled>仪表自检（6 秒）</button>
-        <p>模拟车速和指示灯，结束后恢复显示。仅在离车调试或停车挂 P 挡时可用。</p>
+        <p>模拟车速和指示灯，先显示白色动力条，再切换为绿色回收条。结束后恢复正常显示。仅在离车调试或停车挂 P 挡时可用。</p>
       </div>
     </header>
     <section>
