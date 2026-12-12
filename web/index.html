@@ -18,10 +18,35 @@
         <button id="xtUnbind" disabled>解除绑定</button>
       </div>
       <div id="xtSelfTestBox" hidden>
-        <button id="xtSelfTest" disabled>仪表自检（6 秒）</button>
-        <p>模拟车速和指示灯，先显示白色动力条，再切换为绿色回收条。结束后恢复正常显示。仅在离车调试或停车挂 P 挡时可用。</p>
+        <div class="actions">
+          <button id="xtSelfTest" disabled>仪表自检（6 秒）</button>
+          <button id="xtSpeedTest" disabled>超速自检（12 秒）</button>
+        </div>
+        <p>仪表自检依次显示白色动力条和绿色回收条，并点亮指示灯。两项自检都只在离车或停车挂 P 挡时可用。</p>
+        <p id="xtSpeedHint">超速自检模拟限速 60 km/h。车速从 45 升到 85，保持 8 秒后回到 45。观察数字背后的橙红色底光。</p>
       </div>
     </header>
+    <section id="xtRoad" aria-labelledby="xtRoadTitle" hidden>
+      <div class="road-heading">
+        <h2 id="xtRoadTitle">限速诊断</h2>
+        <span id="xtLimitSource">等待数据</span>
+      </div>
+      <dl class="readings">
+        <div><dt>车速</dt><dd id="xtSpeed">—</dd></div>
+        <div><dt>采用限速</dt><dd id="xtLimit">—</dd></div>
+        <div><dt>已发限速</dt><dd id="xtSent">—</dd></div>
+      </dl>
+      <p id="xtWarning">等待读取车辆数据</p>
+      <details>
+        <summary>信号来源 · km/h</summary>
+        <dl class="inputs">
+          <div><dt>融合限速 · 399</dt><dd id="xtFused">—</dd></div>
+          <div><dt>地图或条件限速 · 3D9</dt><dd id="xtGps">—</dd></div>
+          <div><dt>常规地图 · 238</dt><dd id="xtMap">—</dd></div>
+        </dl>
+        <p>车速达到 60 km/h 且超过有效限速时，开启超速提示的圆表可显示橙红色底光。已发限速表示蓝牙已提交数据，实际显示以圆表为准。</p>
+      </details>
+    </section>
     <section>
       <h2>绑定表盘</h2>
       <p>给表盘通电并断开原盒子。扫描约 8 秒，期间会断开当前表盘。</p>

@@ -91,6 +91,38 @@ BO_ 627 ID273UI_vehicleControl: 8 VehicleBus
  SG_ UI_wiperRequest : 56|3@1+ (1,0) [0|6] ""  Receiver
 
 
+BO_ 568 ID238UI_driverAssistMapData: 8 ChassisBus
+ SG_ UI_acceptBottsDots : 48|1@1+ (1,0) [0|1] ""  Receiver
+ SG_ UI_autosteerRestricted : 49|1@1+ (1,0) [0|1] ""  Receiver
+ SG_ UI_controlledAccess : 37|1@1+ (1,0) [0|1] ""  Receiver
+ SG_ UI_countryCode : 16|10@1+ (1,0) [0|1023] ""  Receiver
+ SG_ UI_gpsRoadMatch : 28|1@1+ (1,0) [0|1] ""  Receiver
+ SG_ UI_inSuperchargerGeofence : 6|1@1+ (1,0) [0|1] ""  Receiver
+ SG_ UI_mapDataChecksum : 56|8@1+ (1,0) [0|255] ""  Receiver
+ SG_ UI_mapDataCounter : 52|4@1+ (1,0) [0|15] ""  Receiver
+ SG_ UI_mapSpeedLimit : 8|5@1+ (1,0) [0|31] ""  Receiver
+ SG_ UI_mapSpeedLimitDependency : 0|3@1+ (1,0) [0|7] ""  Receiver
+ SG_ UI_mapSpeedLimitType : 13|3@1+ (1,0) [0|7] ""  Receiver
+ SG_ UI_mapSpeedUnits : 7|1@1+ (1,0) [0|1] ""  Receiver
+ SG_ UI_navRouteActive : 29|1@1+ (1,0) [0|1] ""  Receiver
+ SG_ UI_nextBranchDist : 32|5@1+ (10,0) [0|300] "m"  Receiver
+ SG_ UI_nextBranchLeftOffRamp : 38|1@1+ (1,0) [0|1] ""  Receiver
+ SG_ UI_nextBranchRightOffRamp : 39|1@1+ (1,0) [0|1] ""  Receiver
+ SG_ UI_parallelAutoparkEnabled : 30|1@1+ (1,0) [0|1] ""  Receiver
+ SG_ UI_perpendicularAutoparkEnabled : 31|1@1+ (1,0) [0|1] ""  Receiver
+ SG_ UI_pmmEnabled : 50|1@1+ (1,0) [0|1] ""  Receiver
+ SG_ UI_rejectAutosteer : 46|1@1+ (1,0) [0|1] ""  Receiver
+ SG_ UI_rejectHPP : 42|1@1+ (1,0) [0|1] ""  Receiver
+ SG_ UI_rejectHandsOn : 47|1@1+ (1,0) [0|1] ""  Receiver
+ SG_ UI_rejectLeftFreeSpace : 44|1@1+ (1,0) [0|1] ""  Receiver
+ SG_ UI_rejectLeftLane : 40|1@1+ (1,0) [0|1] ""  Receiver
+ SG_ UI_rejectNav : 43|1@1+ (1,0) [0|1] ""  Receiver
+ SG_ UI_rejectRightFreeSpace : 45|1@1+ (1,0) [0|1] ""  Receiver
+ SG_ UI_rejectRightLane : 41|1@1+ (1,0) [0|1] ""  Receiver
+ SG_ UI_roadClass : 3|3@1+ (1,0) [0|6] ""  Receiver
+ SG_ UI_scaEnabled : 51|1@1+ (1,0) [0|1] ""  Receiver
+ SG_ UI_streetCount : 26|2@1+ (1,0) [0|3] ""  Receiver
+
 BO_ 921 ID399DAS_status: 8 ChassisBus
  SG_ DAS_autoLaneChangeState : 46|5@1+ (1,0) [0|31] ""  Receiver
  SG_ DAS_autoParked : 25|1@1+ (1,0) [0|1] ""  Receiver
@@ -253,3 +285,7 @@ VAL_ 1013 VCFRONT_turnSignalLeftStatus 2 "LIGHT_FAULT" 0 "LIGHT_OFF" 1 "LIGHT_ON
 VAL_ 1013 VCFRONT_turnSignalRightStatus 2 "LIGHT_FAULT" 0 "LIGHT_OFF" 1 "LIGHT_ON" 3 "LIGHT_SNA" ;
 VAL_ 694 DI_ptcStateUI 0 "FAULTED" 1 "BACKUP" 2 "ON" 3 "SNA" ;
 VAL_ 694 DI_tractionControlModeUI 0 "NORMAL" 1 "SLIP_START" 2 "DEV_MODE_1" 3 "DEV_MODE_2" 4 "ROLLS_MODE" 5 "DYNO_MODE" 6 "OFFROAD_ASSIST" ;
+VAL_ 568 UI_mapSpeedLimit 3 "LESS_OR_EQ_10" 21 "LESS_OR_EQ_100" 22 "LESS_OR_EQ_105" 23 "LESS_OR_EQ_110" 24 "LESS_OR_EQ_115" 25 "LESS_OR_EQ_120" 26 "LESS_OR_EQ_130" 27 "LESS_OR_EQ_140" 4 "LESS_OR_EQ_15" 28 "LESS_OR_EQ_150" 29 "LESS_OR_EQ_160" 5 "LESS_OR_EQ_20" 6 "LESS_OR_EQ_25" 7 "LESS_OR_EQ_30" 8 "LESS_OR_EQ_35" 9 "LESS_OR_EQ_40" 10 "LESS_OR_EQ_45" 1 "LESS_OR_EQ_5" 11 "LESS_OR_EQ_50" 12 "LESS_OR_EQ_55" 13 "LESS_OR_EQ_60" 14 "LESS_OR_EQ_65" 2 "LESS_OR_EQ_7" 15 "LESS_OR_EQ_70" 16 "LESS_OR_EQ_75" 17 "LESS_OR_EQ_80" 18 "LESS_OR_EQ_85" 19 "LESS_OR_EQ_90" 20 "LESS_OR_EQ_95" 31 "SNA" 0 "UNKNOWN" 30 "UNLIMITED" ;
+VAL_ 568 UI_mapSpeedLimitDependency 6 "LANE" 0 "NONE" 2 "RAIN" 1 "SCHOOL" 5 "SEASON" 7 "SNA" 3 "SNOW" 4 "TIME" ;
+VAL_ 568 UI_mapSpeedLimitType 2 "ADVISORY" 4 "BUMPS" 3 "DEPENDENT" 1 "REGULAR" 7 "UNKNOWN_SNA" ;
+VAL_ 568 UI_mapSpeedUnits 1 "KPH" 0 "MPH" ;

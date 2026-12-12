@@ -70,7 +70,7 @@ bool number(const String &input, uint32_t &result) {
 void status(WebServer &server, State &state) {
   auto &r = state.radio;
   Json j;
-  j.add("{\"ok\":true,\"version\":8,\"token\":"); j.number(r.webToken);
+  j.add("{\"ok\":true,\"version\":9,\"token\":"); j.number(r.webToken);
   j.add(",\"bound\":"); j.add(r.config.bound ? "true" : "false");
   j.add(",\"name\":"); j.string(r.config.name);
   j.add(",\"address\":"); j.address(r.config.peer);
@@ -84,6 +84,17 @@ void status(WebServer &server, State &state) {
   j.add(",\"powerKw\":");
   if (r.powerKw == xiaote_can::noMotorPower) j.add("null"); else j.integer(r.powerKw);
   j.add(",\"powerBar\":"); j.integer(r.powerBar);
+  j.add(",\"speedTest\":"); j.number(r.speedTest && (r.selfTestStarted || r.selfTestRequested));
+  j.add(",\"speedKmh\":"); j.integer(r.carSpeed);
+  j.add(",\"limitKmh\":"); j.number(r.limitKmh);
+  j.add(",\"limitSource\":"); j.number(r.limits.source);
+  j.add(",\"sentLimitKmh\":"); j.integer(r.sentLimit);
+  j.add(",\"limitInputs\":[");
+  for (int i = 0; i < 3; ++i) {
+    if (i) j.ch(',');
+    j.integer(r.limits.inputs[i]);
+  }
+  j.ch(']');
   j.add(",\"phase\":"); j.number(unsigned(r.phase));
   j.add(",\"bluetooth\":");
   j.add(!r.blocked && ble_hs_is_enabled() && ble_hs_synced() ? "true" : "false");
@@ -120,7 +131,7 @@ void status(WebServer &server, State &state) {
   else reply(server, 200, j.text, j.size);
 }
 
-void dispatch(WebServer &server, DisplayCommand command, Authorize authorize) {
+void dispatch(WebServer &server, DisplayCommand command, Authorize authorize, bool speedTest) {
   if (!authorize(server)) {
     error(server, 401, "auth-required");
     return;
@@ -174,6 +185,8 @@ void dispatch(WebServer &server, DisplayCommand command, Authorize authorize) {
     else r.commandTimezone = negative ? -int(timezone) : int(timezone);
   }
   if (!failure) {
+    // Both demos go through the same binding, busy and stationary checks.
+    if (command == DisplayCommand::SelfTest) r.speedTest = speedTest;
     r.commandIndex = index; r.commandGeneration = generation;
     r.commandError = 0; r.command = command;
   }
@@ -193,9 +206,9 @@ namespace xiaote {
 bool registerWeb(WebServer &server, Authorize authorize, const char *page) {
   if (!authorize || !detail::instance()) return false;
   using detail::DisplayCommand;
-  const auto route = [&](const char *path, DisplayCommand command) {
-    server.on(path, HTTP_ANY, [&server, command, authorize]() {
-      detail::dispatch(server, command, authorize);
+  const auto route = [&](const char *path, DisplayCommand command, bool speedTest = false) {
+    server.on(path, HTTP_ANY, [&server, command, authorize, speedTest]() {
+      detail::dispatch(server, command, authorize, speedTest);
     });
   };
   route("/api/xiaote", DisplayCommand::None);
@@ -205,6 +218,7 @@ bool registerWeb(WebServer &server, Authorize authorize, const char *page) {
   route("/api/xiaote/timezone", DisplayCommand::Timezone);
   route("/api/xiaote/test", DisplayCommand::Test);
   route("/api/xiaote/selftest", DisplayCommand::SelfTest);
+  route("/api/xiaote/speedtest", DisplayCommand::SelfTest, true);
   route("/api/xiaote/brightness", DisplayCommand::Brightness);
 
   if (page) {

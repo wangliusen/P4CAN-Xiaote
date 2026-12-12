@@ -46,7 +46,10 @@ struct RadioState {
   uint64_t probeUntil = 0;
   uint64_t selfTestRequested = 0, selfTestStarted = 0;
   uint32_t selfTestPackets = 0;
-  bool selfTestDirty = false;
+  bool selfTestDirty = false, speedTest = false;
+  int16_t carSpeed = -1, sentLimit = -1;
+  xiaote_can::LimitInfo limits;
+  uint8_t limitKmh = 0;
   bool hadLiveData = false;
   xiaote_can::Scheduler scheduler;
   DisplayConfig config;

@@ -29,6 +29,7 @@
     unbind: '已解除绑定，自动重连已停止。',
     test: '已开启两分钟的连接测试，请查看上方连接状态。',
     selftest: '自检已结束。',
+    speedtest: '超速自检已结束。',
     timezone: '时间设置已保存，收到车辆时间后同步。',
     brightness: '亮度设置已保存，连接表盘后自动应用。'
   };
@@ -81,6 +82,9 @@
     el('Test').disabled = busy || !state.bound || !state.bluetooth;
     el('SelfTestBox').hidden = !state?.bound;
     el('SelfTest').disabled = busy || !state.bound || !state.bluetooth || !state.selfTestAllowed;
+    const hasSpeedTest = state?.version >= 9;
+    el('SpeedTest').hidden = el('SpeedHint').hidden = !hasSpeedTest;
+    el('SpeedTest').disabled = !hasSpeedTest || el('SelfTest').disabled;
     el('Bind').disabled = busy || !state.resultsValid || !selection;
     el('Zone').disabled = busy;
     el('SaveZone').disabled = busy || !zoneDirty;
@@ -92,7 +96,7 @@
     if (!s.bluetooth) return '蓝牙未开启';
     if (s.scanning) return '正在扫描附近的小特表盘…';
     if (!s.bound) return '尚未绑定表盘';
-    if (s.selfTest) return '仪表自检中 · 正在显示模拟数据';
+    if (s.selfTest) return s.speedTest ? '超速自检中 · 正在显示模拟数据' : '仪表自检中 · 正在显示模拟数据';
     if (s.selfTestPending) return '正在连接表盘，准备自检…';
     if (s.phase === 6) return s.vehicle ? '已连接 · 正在同步车辆状态' : '蓝牙已连接 · 等待车辆数据';
     if (s.phase >= 1) return '正在连接已绑定表盘…';
@@ -138,6 +142,7 @@
 
   function powerLabel(s) {
     if (s.selfTest) {
+      if (s.speedTest) return '模拟限速 60 km/h · 车速 45 → 85 → 45';
       if (s.powerBar > 0) return '模拟自检 · 白色动力条';
       if (s.powerBar < 0) return '模拟自检 · 绿色回收条';
       return '模拟自检 · 功率条归零';
@@ -147,6 +152,31 @@
     if (kw < 0) return '动能回收 · ' + Math.abs(kw) + ' kW';
     if (kw > 0) return '动力输出 · ' + kw + ' kW';
     return '电机功率 · 0 kW';
+  }
+
+  function showLimits(s) {
+    el('Road').hidden = !(s?.version >= 9);
+    const demo = s?.selfTest || s?.selfTestPending;
+    const speed = s?.speedKmh, limit = s?.limitKmh, sent = s?.sentLimitKmh;
+    const sources = ['未采用', '地图 · 3D9', '常规地图 · 238', '融合 · 399', '条件 · 3D9'];
+    el('LimitSource').textContent = sources[s?.limitSource] || '等待数据';
+    el('Speed').textContent = speed >= 0 ? speed : '—';
+    el('Limit').textContent = limit > 0 ? limit : '—';
+    el('Sent').textContent = !demo && s?.phase === 6 && sent >= 0 ? sent || '无' : '—';
+    const labels = {'-3': '单位未确认', '-2': '已过期', '0': '无效'};
+    ['Gps', 'Map', 'Fused'].forEach((key, i) => {
+      const value = s?.limitInputs?.[i];
+      el(key).textContent = value > 0 ? value : labels[value] || '未收到';
+    });
+    const warning = el('Warning');
+    warning.dataset.on = String(!demo && limit > 0 && speed >= 60 && speed > limit);
+    if (demo) warning.textContent = '自检期间只列出真实车辆输入';
+    else if (!limit) warning.textContent = '暂无有效道路限速';
+    else if (!(speed >= 0)) warning.textContent = '等待车速信号';
+    else if (speed <= limit) warning.textContent = '未超过采用限速';
+    else if (speed < 60) warning.textContent = '已超限，车速未到 60 km/h';
+    else if (s.phase !== 6 || sent !== limit) warning.textContent = '符合超速条件，等待同步';
+    else warning.textContent = '符合超速条件 · 请以车机提示为准';
   }
 
   function brightnessLabel() {
@@ -173,6 +203,7 @@
     state = s;
     el('Status').textContent = status(s);
     el('Power').textContent = powerLabel(s);
+    showLimits(s);
     el('Bound').textContent = s.bound ? s.name + ' · ' + s.address : '绑定后会记住表盘，收到车辆数据时自动重连。';
     el('Scan').textContent = s.scanning ? '扫描中…' : '扫描表盘';
     showDevices(s);
@@ -207,6 +238,7 @@
         state = null;
         el('Status').textContent = '无法读取设备状态，正在重试…';
         el('Power').textContent = '等待设备连接';
+        showLimits(null);
         buttons();
       }
     } finally {
@@ -234,7 +266,7 @@
     }
   }
 
-  for (const command of ['Scan', 'Test', 'SelfTest', 'Unbind']) {
+  for (const command of ['Scan', 'Test', 'SelfTest', 'SpeedTest', 'Unbind']) {
     el(command).addEventListener('click', () => submit(command.toLowerCase()));
   }
   el('Bind').addEventListener('click', () => selection && submit('bind', selection));
@@ -254,6 +286,6 @@
     auto: Number(el('AutoBrightness').checked), brightness: el('Brightness').value
   }));
   document.addEventListener('visibilitychange', refresh);
-  setInterval(refresh, 2000);
+  setInterval(refresh, 1000);
   refresh();
 })();

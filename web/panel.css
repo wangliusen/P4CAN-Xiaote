@@ -57,6 +57,29 @@ body { margin: 0; color: var(--ink); background: var(--page); font: 15px/1.55 sy
 }
 #xtPanel #xtUnbind { color: var(--alert); }
 #xtSelfTestBox { padding-top: 12px; }
+#xtRoad { font-size: 14px; font-variant-numeric: tabular-nums; }
+#xtRoad .road-heading, #xtRoad .inputs > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+#xtRoad h2, #xtRoad dd { margin: 0; }
+#xtRoad dt, #xtLimitSource { color: var(--muted); }
+#xtRoad dd { font-weight: 600; }
+#xtRoad .readings {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 12px 0;
+  text-align: center;
+}
+#xtRoad .readings > div + div { border-left: 1px solid var(--line); }
+#xtRoad .readings dd { font-size: 24px; }
+#xtRoad summary { cursor: pointer; color: var(--accent); padding: 10px 0; }
+#xtRoad details { border-top: 1px solid var(--line); }
+#xtRoad .inputs { margin: 0; line-height: 2; }
+#xtRoad #xtWarning[data-on="true"] { color: var(--alert); font-weight: 600; }
 #xtPanel input { accent-color: var(--accent); min-width: 18px; min-height: 20px; }
 #xtBrightness { width: 100%; margin: 8px 0 0; }
 #xtList label { padding: 10px 0; border-bottom: 1px solid var(--line); }

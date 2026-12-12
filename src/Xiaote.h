@@ -27,7 +27,7 @@ void yieldBluetooth(bool disconnect);
 bool observeCan(uint8_t bus, uint32_t id, const uint8_t *data, size_t length,
                 bool extended = false, bool remote = false);
 
-// Register GET /api/xiaote and the seven POST commands. Authentication runs
+// Register GET /api/xiaote and the POST commands. Authentication runs
 // for every request, including status. The callback only decides access.
 // Optional page must be a persistent, NUL-terminated UTF-8 HTML string.
 using Authorize = bool (*)(WebServer &server);

@@ -25,6 +25,12 @@ def check_dbc():
     db = cantools.database.load_file(Path(__file__).resolve().parents[1] / "third_party/model3dbc/model3-status.dbc")
     results = []
     vectors = STATUS_FRAMES + [
+        (0x3D9, "0000000000403400", {"UI_gpsNmeaMIA":1,"UI_mapSpeedLimitUnits":1,"UI_mppSpeedLimit":100}),
+        (0x238, "802d001000000000", {"UI_mapSpeedLimit":13,"UI_mapSpeedUnits":1,
+            "UI_mapSpeedLimitDependency":0,"UI_mapSpeedLimitType":1,"UI_gpsRoadMatch":1}),
+        (0x238, "002e001000000000", {"UI_mapSpeedLimit":14,"UI_mapSpeedUnits":0}),
+        (0x399, "000c000000000000", {"DAS_fusedSpeedLimit":60}),
+        (0x399, "00bf000000000000", {"DAS_fusedSpeedLimit":155}),
         (0x266, "78f8000000000000", {"RearPower266": 60}),
         (0x266, "88ff000000000000", {"RearPower266": -60}),
         (0x266, "00f8000000000000", {"RearPower266": 0}),

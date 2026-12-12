@@ -1,4 +1,5 @@
 #include "state.h"
+#include "../xiaote_can/selftest.h"
 
 namespace xiaote::detail {
 namespace {
@@ -166,6 +167,7 @@ void idle(RadioState &r, uint64_t now) {
   r.manualScan = false;
   r.selfTestStarted = 0;
   r.appliedBrightness = 0;
+  r.sentLimit = -1;
   r.powerBar = 0;
 }
 
@@ -313,7 +315,10 @@ bool writeDisplay(State &state, const uint8_t *data, size_t length) {
   if (handle == BLE_HS_CONN_HANDLE_NONE || length + 3 > r.mtu) return false;
   if (!radioOwnsHandle(r.candidate, handle)) { radioForgetHandle(state, handle); return false; }
   if (ble_gattc_write_no_rsp_flat(handle, r.writeHandle, data, length)) return false;
-  if (length == 25 && data[2] == 0xa3) r.appliedBrightness = data[16];
+  if (length == 25 && data[2] == 0xa3) {
+    r.appliedBrightness = data[16];
+    r.sentLimit = r.selfTestDirty && r.selfTestStarted ? -1 : data[14];
+  }
   // Expose only the last A1 value successfully submitted to BLE.
   if (length == 21 && data[2] == 0xa1)
     r.powerBar = int16_t((unsigned(data[8]) << 8) | data[9]);
@@ -321,37 +326,14 @@ bool writeDisplay(State &state, const uint8_t *data, size_t length) {
   return true;
 }
 
-bool demoFrame(State &state, unsigned elapsed, bool clear) {
-  xiaote_can::Packets p;
-  if (clear) {
-    p.status[6] = 1; // Park/clock screen; remove every simulated indicator.
-  } else {
-    const unsigned speed = (elapsed <= 3000 ? elapsed : 6000 - elapsed) * 120 / 3000;
-    xiaote_can::storeBE(p.speed + 6, 2, speed);
-    // Synthetic positive drive followed by negative regen, display only.
-    xiaote_can::encodePower(p, elapsed < 3000 ? int(speed) * 2 : -int(speed));
-    xiaote_can::storeBE(p.battery + 6, 4, 88888);
-    xiaote_can::storeBE(p.battery + 10, 2, 888);
-    p.battery[13] = 88;
-    p.status[6] = 4;
-    p.status[7] |= 15;
-    p.status[8] |= 0xe3;
-    p.status[9] |= 1;
-    p.status[10] |= 0x20;
-    p.status[11] |= 3 | (elapsed < 3000 ? 4 : 0); // Stock AP/reminder icons are exclusive.
-    p.status[13] |= 1;
-    p.status[14] = 60;
-    p.status[15] = 25;
-  }
-  xiaote_display::seal(p.battery);
-  xiaote_display::seal(p.speed);
-  p.status[16] = state.radio.targetBrightness;
-  xiaote_display::seal(p.status);
+bool demoFrame(State &state, unsigned elapsed) {
+  const auto &r = state.radio;
+  const auto p = xiaote_can::selfTestPackets(r.speedTest, elapsed, r.targetBrightness);
   // Clock is deliberately untouched. Synthetic values never enter Store or CAN.
   if (!writeDisplay(state, p.battery, sizeof(p.battery)) ||
       !writeDisplay(state, p.speed, sizeof(p.speed)) ||
       !writeDisplay(state, p.status, sizeof(p.status))) return false;
-  if (!clear) state.radio.selfTestPackets += 3;
+  if (elapsed < xiaote_can::selfTestDurationMs(r.speedTest)) state.radio.selfTestPackets += 3;
   return true;
 }
 
@@ -360,6 +342,11 @@ void tick(State &state, uint64_t now) {
   const auto currentView = xiaote_can::select(state.samples, now);
   r.vehicleReady = currentView.ready();
   r.powerKw = xiaote_can::motorPowerKw(currentView);
+  const auto &speed = currentView.fields[xiaote_can::Speed].sample;
+  const auto &limit = currentView.fields[xiaote_can::SpeedLimit].sample;
+  r.carSpeed = speed.valid ? int(speed.value) : -1;
+  r.limits = currentView.limits;
+  r.limitKmh = limit.valid ? limit.value : 0;
   const uint32_t epoch = __atomic_load_n(&r.epoch, __ATOMIC_ACQUIRE);
   if (r.workerEpoch != epoch) {
     r.workerEpoch = epoch;
@@ -404,9 +391,10 @@ void tick(State &state, uint64_t now) {
       r.selfTestStarted = now;
       r.selfTestDirty = true;
     }
-    if (r.selfTestStarted && now - r.selfTestStarted < 6000 && displaySelfTestAllowed(state, now)) {
+    const unsigned duration = xiaote_can::selfTestDurationMs(r.speedTest);
+    if (r.selfTestStarted && now - r.selfTestStarted < duration && displaySelfTestAllowed(state, now)) {
       r.lastSend = now;
-      if (!demoFrame(state, unsigned(now - r.selfTestStarted), false)) fail(state, 111);
+      if (!demoFrame(state, unsigned(now - r.selfTestStarted))) fail(state, 111);
       return;
     }
     if (r.selfTestDirty) {
@@ -417,7 +405,7 @@ void tick(State &state, uint64_t now) {
       // Fresh vehicle packets immediately overwrite the demo; on the bench
       // first clear virtual gauges/warnings and return the dial to Park.
       if (!view.ready()) {
-        if (!demoFrame(state, 0, true)) { fail(state, 111); return; }
+        if (!demoFrame(state, duration)) { fail(state, 111); return; }
         r.selfTestDirty = false;
       }
     }
