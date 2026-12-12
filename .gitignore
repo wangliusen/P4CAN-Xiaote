@@ -1,0 +1,14 @@
+.DS_Store
+/build/
+__pycache__/
+*.pyc
+*.o
+*.a
+*.elf
+*.bin
+*.ipa
+*.log
+.env
+/examples/DisplayBridge/Panel.generated.h
+
+.venv/

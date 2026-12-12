@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>小特表盘设置</title>
+  <link rel="stylesheet" href="panel.css">
+</head>
+<body>
+  <main id="xtPanel" aria-labelledby="xtTitle">
+    <header>
+      <h1 id="xtTitle">小特表盘</h1>
+      <p id="xtStatus" role="status">正在读取连接状态…</p>
+      <p id="xtBound"></p>
+      <div class="actions">
+        <button id="xtTest" disabled>测试连接</button>
+        <button id="xtUnbind" disabled>解除绑定</button>
+      </div>
+      <div id="xtSelfTestBox" hidden>
+        <button id="xtSelfTest" disabled>仪表自检（6 秒）</button>
+        <p>模拟车速和指示灯，结束后恢复显示。仅在离车调试或停车挂 P 挡时可用。</p>
+      </div>
+    </header>
+    <section>
+      <h2>绑定表盘</h2>
+      <p>给表盘通电并断开原盒子。扫描约 8 秒，期间会断开当前表盘。</p>
+      <button id="xtScan" disabled>扫描表盘</button>
+      <div id="xtList" role="radiogroup" aria-label="附近的表盘"></div>
+      <button id="xtBind" disabled>绑定所选表盘</button>
+    </section>
+    <section>
+      <h2>亮度</h2>
+      <label><input type="checkbox" id="xtAutoBrightness" disabled>跟随车机亮度</label>
+      <div class="level">
+        <label id="xtBrightnessLabel" for="xtBrightness">手动亮度</label>
+        <output id="xtBrightnessValue" for="xtBrightness">—</output>
+      </div>
+      <input id="xtBrightness" type="range" min="5" max="100" step="1" value="100" disabled>
+      <p id="xtBrightnessStatus" role="status">正在读取亮度…</p>
+      <button id="xtSaveBrightness" disabled>保存亮度设置</button>
+    </section>
+    <section>
+      <h2>北京时间</h2>
+      <p id="xtZoneHint">选择表盘自身设置的 GMT 时区，默认 GMT+8。收到车辆时间后，表盘将显示北京时间。</p>
+      <div class="actions">
+        <select id="xtZone" aria-label="表盘自身的 GMT 时区" aria-describedby="xtZoneHint" disabled></select>
+        <button id="xtSaveZone" disabled>保存时间设置</button>
+      </div>
+    </section>
+    <p id="xtMessage" role="status" aria-live="polite"></p>
+  </main>
+  <script src="panel.js"></script>
+</body>
+</html>

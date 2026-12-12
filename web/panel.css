@@ -1,0 +1,73 @@
+:root {
+  color-scheme: light dark;
+  --page: #eef2f6;
+  --card: #fff;
+  --ink: #14253a;
+  --muted: #50637b;
+  --line: #d7e0ea;
+  --accent: #125dbd;
+  --alert: #b42318;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #10161e;
+    --card: #192330;
+    --ink: #f3f6fb;
+    --muted: #b7c6d9;
+    --line: #36475c;
+    --accent: #81b9ff;
+    --alert: #ffac99;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--ink); background: var(--page); font: 15px/1.55 system-ui, sans-serif; }
+#xtPanel { max-width: 580px; margin: auto; padding: 16px 12px calc(16px + env(safe-area-inset-bottom)); }
+#xtPanel header, #xtPanel section {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 18px;
+  margin-bottom: 12px;
+}
+#xtPanel h1, #xtPanel h2 { margin: 0 0 10px; font-size: 18px; }
+#xtPanel h1 { font-size: 24px; }
+#xtPanel p, #xtList { color: var(--muted); font-size: 14px; margin: 10px 0; overflow-wrap: anywhere; }
+#xtPanel #xtStatus { color: var(--accent); font-size: 16px; font-weight: 600; }
+#xtPanel .actions, #xtPanel label, #xtPanel .level { display: flex; gap: 10px; align-items: center; }
+#xtPanel .actions { flex-wrap: wrap; }
+#xtPanel .level { justify-content: space-between; margin-top: 16px; }
+#xtPanel output { color: var(--accent); font-weight: 600; }
+#xtPanel button, #xtPanel select {
+  font: inherit;
+  font-size: 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 9px 12px;
+  min-height: 44px;
+  color: var(--ink);
+  background: var(--card);
+}
+#xtPanel button:enabled, #xtPanel label { cursor: pointer; }
+#xtPanel button:disabled, #xtPanel select:disabled { opacity: 0.5; }
+#xtPanel button:focus-visible, #xtPanel select:focus-visible { outline: 2px solid var(--accent); }
+#xtPanel #xtScan, #xtPanel #xtBind, #xtPanel #xtSaveZone, #xtPanel #xtSaveBrightness {
+  background: #125dbd;
+  color: white;
+  border-color: transparent;
+}
+#xtPanel #xtUnbind { color: var(--alert); }
+#xtSelfTestBox { padding-top: 12px; }
+#xtPanel input { accent-color: var(--accent); min-width: 18px; min-height: 20px; }
+#xtBrightness { width: 100%; margin: 8px 0 0; }
+#xtList label { padding: 10px 0; border-bottom: 1px solid var(--line); }
+#xtList small { display: block; font-variant-numeric: tabular-nums; }
+#xtPanel #xtMessage:not(:empty) {
+  position: sticky;
+  bottom: 12px;
+  padding: 12px;
+  color: var(--accent);
+  background: var(--card);
+  border: 1px solid currentColor;
+  border-radius: 12px;
+}
+#xtPanel #xtMessage[data-error="true"] { color: var(--alert); }
