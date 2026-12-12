@@ -2,7 +2,7 @@
 
 把特斯拉 CAN 接收任务已有的车辆数据，通过低功耗蓝牙（BLE）同步到小特圆形仪表盘。模块只接收宿主传入的 CAN 帧，所有显示数据都发往表盘。
 
-这是从 [P4can-No-Reboot](https://github.com/baicyber/P4can-No-Reboot) 的小特扩展 r7 中独立出来的 Arduino 库。这里提供源码、网页和离车示例，不含主机固件、OTA 包或 iOS 应用。**请勿将示例当作原车载主机的升级包。**
+这里提供源码、网页和离车示例，不含主机固件、OTA 包或 iOS 应用。**请勿将示例当作原车载主机的升级包。**
 
 [离车示例](examples/DisplayBridge/DisplayBridge.ino) · [接入接口](src/Xiaote.h) · [信号和协议说明](docs/protocol.md) · [MIT 许可](LICENSE)
 
