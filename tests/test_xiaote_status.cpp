@@ -114,7 +114,9 @@ int main() {
   receive(live,0x3f5,{0,0,0,0,0,0,0x10,0},1970);
   v=complete(live,1970);
   assert(!sendTick(v,1970,scheduler,[](Group g,uint8_t*,size_t){ return g!=StatusPacket; }));
-  tick(1980); assert(writes.size()==2 && writes[1][8]==1);
+  // A3 must retry without duplicating the unchanged A1 sent at t=1960.
+  tick(1980); assert(writes.size()==1 && writes[0][2]==0xa3 && writes[0][8]==1);
+  assert(scheduler.motionAt==1960);
   // Exhaustive signal boundaries include SNA, half-percent rounding and the
   // non-black minimum. Brightness-only changes use the existing A3 cadence.
   for (unsigned raw=0; raw<256; ++raw) {

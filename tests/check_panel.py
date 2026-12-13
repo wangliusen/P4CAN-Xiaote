@@ -93,8 +93,10 @@ def check(browser):
     expect(field("Sent")).to_have_text("—")
     field("Test").click()
     expect(field("Message")).to_contain_text("连接测试")
-    poll(selfTestAllowed=True)
+    poll(version=10, selfTestAllowed=True)
     expect(field("SelfTest")).to_be_enabled()
+    expect(field("SpeedTest")).to_be_enabled()
+    expect(field("Road")).to_be_visible()
     field("SelfTest").click()
     expect(field("SpeedTest")).to_be_disabled()
     expect(field("Status")).to_contain_text("自检中")
@@ -192,4 +194,4 @@ if __name__ == "__main__":
             check(chromium)
         finally:
             chromium.close()
-    print("Mobile page passed: API 8/9, scan, binding, drive/regen, both tests, limits, edits, unbind")
+    print("Mobile page passed: API 8/9/10, scan, binding, drive/regen, both tests, limits, edits, unbind")

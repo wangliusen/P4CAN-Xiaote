@@ -70,7 +70,7 @@ bool number(const String &input, uint32_t &result) {
 void status(WebServer &server, State &state) {
   auto &r = state.radio;
   Json j;
-  j.add("{\"ok\":true,\"version\":9,\"token\":"); j.number(r.webToken);
+  j.add("{\"ok\":true,\"version\":10,\"token\":"); j.number(r.webToken);
   j.add(",\"bound\":"); j.add(r.config.bound ? "true" : "false");
   j.add(",\"name\":"); j.string(r.config.name);
   j.add(",\"address\":"); j.address(r.config.peer);

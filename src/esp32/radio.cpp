@@ -384,8 +384,17 @@ void tick(State &state, uint64_t now) {
     startScan(state, now, false);
   } else if (r.phase == RadioPhase::Streaming) {
     if (hostBusy(state) || r.ownHandle == BLE_HS_CONN_HANDLE_NONE) { fail(state, 108); return; }
-    if (now - r.lastSend < 200) return;
+    const bool extra = now - r.lastSend < xiaote_can::normalPeriodMs;
+    if (extra && (!r.hadLiveData || r.selfTestRequested || r.selfTestDirty ||
+                  !r.scheduler.canUpdateMotion(now))) return;
     auto view = xiaote_can::select(state.samples, now, 0, r.since);
+    const auto write = [&](xiaote_can::Group, uint8_t *data, size_t length) {
+      return writeDisplay(state, data, length);
+    };
+    if (extra) {
+      if (!xiaote_can::sendMotionUpdate(view, now, r.scheduler, write)) fail(state, 111);
+      return;
+    }
     if (r.selfTestRequested) {
       r.selfTestRequested = 0;
       r.selfTestStarted = now;
@@ -423,10 +432,7 @@ void tick(State &state, uint64_t now) {
       if (!writeDisplay(state, p.status, sizeof(p.status))) { fail(state, 111); return; }
     }
     view.fields[xiaote_can::Brightness].sample = {r.targetBrightness, now, true, true};
-    const bool sent = xiaote_can::sendTick(view, now, r.scheduler,
-      [&](xiaote_can::Group, uint8_t *data, size_t length) {
-        return writeDisplay(state, data, length);
-      }, int8_t(8 - r.config.dialTimezone));
+    const bool sent = xiaote_can::sendTick(view, now, r.scheduler, write, int8_t(8 - r.config.dialTimezone));
     if (!sent) fail(state, 111);
     else r.selfTestDirty = false;
   }
